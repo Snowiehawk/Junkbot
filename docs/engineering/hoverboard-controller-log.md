@@ -6,7 +6,7 @@ Last updated: 2026-12-01 (Mountain time)
 
 Junkbot is evaluating a salvaged three-phase BLDC hoverboard hub motor and its original controller as a candidate robotic actuator. Reuse existing open-source firmware rather than implement motor control from scratch. This log records operator-reported measurements and results from the local Codex diagnostic handoffs; it is not an independent electrical certification.
 
-**Current state: firmware backed up; replacement build review-only; no replacement firmware flashed; motor movement not yet tested.** The open blocker is electrical compatibility verification. Keep the controller and probe unpowered during the ongoing offline review. Do not treat this record as approval to flash or energize the motor.
+**Current state: firmware backed up; replacement build review-only; no replacement firmware flashed; motor movement not yet tested.** The open blocker is electrical compatibility verification. Keep the controller and probe unpowered pending the next passive measurement session. Do not treat this record as approval to flash or energize the motor.
 
 Related actuator experiment: [issue #1](https://github.com/Snowiehawk/Junkbot/issues/1).
 
@@ -119,6 +119,46 @@ Corrected resistance readings reported by operator on 2026-12-01. An earlier set
 
 **Measured routing: PA10 to LIN; PB15 to HIN.** This agrees with the upstream swapped high/low routing report for this phase. OL means beyond meter range in this setup, not proof of absolute isolation. This establishes the tested connections only, not output waveforms or motor readiness. U7 and U8 remain unverified.
 
+## 2026-12-01: Offline comparison and minimum measurement queue
+
+Source: operator-provided Codex controller verification handoff, dated 2026-12-01. These are reported offline results; no hardware was contacted, no new meter readings were taken, and no firmware was flashed during this review.
+
+### Upstream comparison
+
+- [Pinned upstream Gen2.3.1 hardware reference](https://github.com/RoboDurden/Hoverboard-Firmware-Hack-Gen2.x/tree/5b5bef733ab71459dd623b49e348eb4010ab6499/target_3%3DGD32E230/v1_%28ex2.7%29) contains a 4,096-byte public factory fragment. Offline comparison with the beginning of the private backup found 4,091 matching bytes and five differing offsets: 0x0168, 0x085C, 0x0862, 0x0A28 and 0x0A2C. Supports closely related factory firmware, not full-image equivalence. The fragment ends before the relevant timer, ADC, Hall and UART routines; the upstream Dummy image is not a factory reference.
+- Combined, gate-driver, Hall/UART, op-amp and power/sense drawings were reviewed. A1 agrees with the upstream CH2 main/complementary routing. Other routes are predictions until measured.
+- EG2131 HIN is active high and LIN is active low. A1 establishes U6 PA10 / CH2 main to LIN (pin 3) and PB15 / CH2 complementary to HIN (pin 2). This supports the candidate's intended off-state logic for U6, but interlocking can also suppress simultaneous on requests. Neither CHCTL2 word (factory 0xDDD; candidate 0x777) nor a truth table establishes actual gate timing.
+- The ADC, Hall and UART uncertainties documented above remain open. The review-only binary remains interlocked and is not approved for flashing or drive operation.
+
+### Photo-tool experiment
+
+| Tool | Reported experiment and outcome |
+| --- | --- |
+| PRISM | Screened all 14 original 9600 × 5400 images; representative front/rear reconstruction; native-resolution A1 spot tests missed both known connections. Not suitable as continuity evidence in this case. |
+| PCB ReTrace | Accepted 12/28 front and 3/15 rear photo overlaps. Useful for view alignment, not electrical continuity proof. |
+
+Both tools ran locally. No photos were uploaded by the review, and no inferred connection was promoted to measured status. Retain the original images and raw comparison logs privately.
+
+### Revised passive bench queue (not yet performed)
+
+Replaces the earlier 28–37-reading estimate with **19 first-pass individual resistance readings in the clean case**, including six gate-input readings. Excludes the two fresh rail-voltage safety checks and one shorted-probe baseline. Additional readings are conditional on ambiguity. A1 is complete and must not be repeated.
+
+Before the next meter session: disconnect Pi and bench power, battery, motors and UART adapter. Verify both input and logic rails remain near 0 V in DC-voltage mode. Record the shorted-probe baseline once in resistance mode. Use the private oriented photo checklist (NEXT-UNPOWERED-CHECKS.html). Do not infer physical probe locations from connector color.
+
+| Group | Predicted connection checks (not measured yet) | First-pass readings |
+| --- | --- | ---: |
+| A2 / U7 blue | PB14 (U1 pin 27) → HIN; PA9 (U1 pin 30) → LIN; PB14 → LIN (cross/isolation) | 3 |
+| A3 / U8 yellow | PB13 (U1 pin 26) → HIN; PA8 (U1 pin 29) → LIN; PB13 → LIN (cross/isolation) | 3 |
+| Driver phase routing | Three VS-to-phase-post checks | 3 |
+| Analog sense paths | Three targeted analog screens | 3 |
+| Hall socket | Four signal/return matches | 4 |
+| UART socket | Three TX/RX/return matches | 3 |
+| Total | Clean-case passive first pass only | 19 |
+
+For A2/A3 the two intended paths should be clearly direct low-ohm readings; cross readings should show no direct connection. If any intended path is missing/ambiguous or the cross reads low or drifts, also measure the other cross (main timer pin → HIN) for that driver and report all results. Record actual steady resistance with units, OL or drifting, not only beeps. Stop on unexpected readings and investigate rather than assume the phase pattern.
+
+Separate release checks remain mandatory: actual startup/gate switching timing, voltage/current calibration, motor Hall-to-phase alignment, and UART levels/protocol. Passing passive checks does not authorize powered drive tests. No power-up, flash, erase, unlock, unprotect, reset, safety guard bypass or hardware modification is authorized by this documentation.
+
 ## Current checkpoint and next work
 
 - [x] Identify controller and MCU.
@@ -127,8 +167,10 @@ Corrected resistance readings reported by operator on 2026-12-01. An earlier set
 - [x] Compile interlocked upstream-based review candidate.
 - [x] Complete high-resolution board photo review.
 - [x] Record A1 gate input routing.
-- [ ] Offline review: compare upstream annotated diagrams and factory-reference firmware where legitimately available; evaluate photo tracing tools PRISM and PCB ReTrace against A1 measured ground truth. Distinguish inference from measurements.
-- [ ] Determine minimum remaining physical checks. A2 (U7) and A3 (U8), driver-to-phase routing, sense paths, Hall mapping, UART connector are unresolved; no results yet. Previous estimate 28–37 individual unpowered readings, not groups; revise after offline review.
+- [x] Offline review: upstream diagrams and partial factory comparison; PRISM and PCB ReTrace evaluated against A1. No inferred routes accepted as measured.
+- [x] Reduce and prioritize the passive bench queue: 19 clean-case individual resistance readings including six A2/A3 checks (plus rail safety and baseline checks; conditional extras if ambiguous). See revised queue above.
+- [ ] Next session: confirm both rails discharged and meter baseline; perform A2 and A3. No results yet; do not repeat A1.
+- [ ] Complete remaining passive VS-to-phase, analog, Hall and UART checks. No results yet.
 - [ ] Validate electrical timing, protection calibration, UART voltage and Hall/phase alignment with separately approved test plans.
 - [ ] Obtain explicit authorization before flashing or motor testing.
 
