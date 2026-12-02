@@ -178,6 +178,20 @@ All six match predicted first-pass paths. No conditional extra cross readings re
 
 Operator measurement presentation preference: group by physical gate-driver chip first and MCU physical pin number second; identify gate-driver inputs by HIN/LIN. Supply oriented annotated diagrams of exact physical points.
 
+### B: Gate-driver VS-to-phase-post measurements (completed)
+
+Operator-reported raw resistance readings, 2026-12-01, same unpowered session as A2/A3 (shorted-probe baseline reported as 0.2 Ω). EG2131 VS is pin 6.
+
+| Probe pair | Reading |
+| --- | --- |
+| U6 VS to JP1 (green) | 0.2 Ω |
+| U7 VS to JP2 (blue) | 0.2 Ω |
+| U8 VS to JP3 (yellow) | 0 Ω |
+
+All three are consistent with direct low-resistance connections at the meter's resolution. Phase-post routing is confirmed for the measured VS connections on the master PCB. This does not establish MOSFET gate timing or motor Hall/phase alignment.
+
+**Remaining passive queue: 10 first-pass readings** (three analog screens, four Hall signal/return matches, three UART TX/RX/return matches). Additional tests remain conditional on ambiguity. No powered testing or firmware changes authorized.
+
 ## Current checkpoint and next work
 
 - [x] Identify controller and MCU.
@@ -189,7 +203,8 @@ Operator measurement presentation preference: group by physical gate-driver chip
 - [x] Offline review: upstream diagrams and partial factory comparison; PRISM and PCB ReTrace evaluated against A1. No inferred routes accepted as measured.
 - [x] Reduce and prioritize the passive bench queue: 19 clean-case individual resistance readings including six A2/A3 checks (plus rail safety and baseline checks; conditional extras if ambiguous). See revised queue above.
 - [x] Confirm rails discharged and baseline; complete A2 and A3. All six readings match predictions. Do not repeat A1/A2/A3.
-- [ ] Complete remaining 13 first-pass passive VS-to-phase, analog, Hall and UART checks. No results yet.
+- [x] Complete Step B: three VS-to-phase-post checks; all match.
+- [ ] Complete remaining 10 first-pass passive analog, Hall and UART checks. No results yet.
 - [ ] Validate electrical timing, protection calibration, UART voltage and Hall/phase alignment with separately approved test plans.
 - [ ] Obtain explicit authorization before flashing or motor testing.
 
