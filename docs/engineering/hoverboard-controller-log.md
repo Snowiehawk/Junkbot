@@ -159,6 +159,25 @@ For A2/A3 the two intended paths should be clearly direct low-ohm readings; cros
 
 Separate release checks remain mandatory: actual startup/gate switching timing, voltage/current calibration, motor Hall-to-phase alignment, and UART levels/protocol. Passing passive checks does not authorize powered drive tests. No power-up, flash, erase, unlock, unprotect, reset, safety guard bypass or hardware modification is authorized by this documentation.
 
+### A2 and A3: U7/U8 gate-input measurements (completed)
+
+Operator-reported resistance readings, 2026-12-01. Both boards unplugged, supply and logic rails reported near zero before testing. Meter shorted-probe baseline: 0.2 Ω. Values below are raw reported meter readings (not baseline-subtracted).
+
+| Driver | Probe pair | Reading |
+| --- | --- | --- |
+| U7 blue | U1 pin 27 (PB14) to HIN | 0 Ω |
+| U7 blue | U1 pin 27 (PB14) to LIN | OL |
+| U7 blue | U1 pin 30 (PA9) to LIN | 0 Ω |
+| U8 yellow | U1 pin 26 (PB13) to HIN | 0 Ω |
+| U8 yellow | U1 pin 26 (PB13) to LIN | OL |
+| U8 yellow | U1 pin 29 (PA8) to LIN | 0 Ω |
+
+All six match predicted first-pass paths. No conditional extra cross readings required under the revised checklist. The reported zero-ohm readings indicate direct low-resistance connections at this meter's resolution, not literal zero conductor resistance. Together with A1, the measured connections support complementary timer outputs to HIN and main timer outputs to LIN across U6/U7/U8. This verifies input routes only, not phase-post continuity, gate timing, or permission to energize the bridge.
+
+13 first-pass resistance checks remain: three VS-to-phase-post, three analog screens, four Hall signal/return matches, and three UART TX/RX/return matches. Extra tests remain conditional on unexpected results. No flash or powered tests authorized.
+
+Operator measurement presentation preference: group by physical gate-driver chip first and MCU physical pin number second; identify gate-driver inputs by HIN/LIN. Supply oriented annotated diagrams of exact physical points.
+
 ## Current checkpoint and next work
 
 - [x] Identify controller and MCU.
@@ -169,8 +188,8 @@ Separate release checks remain mandatory: actual startup/gate switching timing, 
 - [x] Record A1 gate input routing.
 - [x] Offline review: upstream diagrams and partial factory comparison; PRISM and PCB ReTrace evaluated against A1. No inferred routes accepted as measured.
 - [x] Reduce and prioritize the passive bench queue: 19 clean-case individual resistance readings including six A2/A3 checks (plus rail safety and baseline checks; conditional extras if ambiguous). See revised queue above.
-- [ ] Next session: confirm both rails discharged and meter baseline; perform A2 and A3. No results yet; do not repeat A1.
-- [ ] Complete remaining passive VS-to-phase, analog, Hall and UART checks. No results yet.
+- [x] Confirm rails discharged and baseline; complete A2 and A3. All six readings match predictions. Do not repeat A1/A2/A3.
+- [ ] Complete remaining 13 first-pass passive VS-to-phase, analog, Hall and UART checks. No results yet.
 - [ ] Validate electrical timing, protection calibration, UART voltage and Hall/phase alignment with separately approved test plans.
 - [ ] Obtain explicit authorization before flashing or motor testing.
 
